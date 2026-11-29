@@ -33,7 +33,7 @@ From the client's perspective, the interaction is simple: one HTTP request in, o
 
 ### Prerequisites
 
-This example uses the `signing-key-rsa` key (ID `01`) generated in [the hands-on guide](03_hsm_hands_on.md#rsa-2048-key-pair). Make sure that key exists in your `HSM` token and that you have [extracted the public key](03_hsm_hands_on.md#extracting-the-public-key) to `signing-key-rsa.pub.pem` — you will need it for verification.
+This example uses the `signing-key-rsa` key (ID `01`) generated in [the hands-on guide](04_hsm_hands_on.md#rsa-2048-key-pair). Make sure that key exists in your `HSM` token and that you have [extracted the public key](04_hsm_hands_on.md#extracting-the-public-key) to `signing-key-rsa.pub.pem` — you will need it for verification.
 
 ```bash
 sudo apt install python3-venv   # may be needed on a clean Ubuntu install
@@ -135,7 +135,7 @@ echo "$RESPONSE" | python3 -m json.tool
 
 ### Verify
 
-Use the public key extracted in [the hands-on guide](03_hsm_hands_on.md#extracting-the-public-key):
+Use the public key extracted in [the hands-on guide](04_hsm_hands_on.md#extracting-the-public-key):
 
 ```bash
 # Decode the signature from the JSON response
@@ -158,7 +158,7 @@ Verified OK
 
 The application accesses the private key through an opaque PKCS#11 key reference — the application code itself never loads the raw private key. With a **hardware HSM** where the key is configured as non-extractable (`CKA_SENSITIVE=true`, `CKA_EXTRACTABLE=false`), the raw key remains inside the HSM's security boundary. If the service is compromised, an attacker can abuse its authorized session to request signatures, but cannot ordinarily extract the raw private key through the PKCS#11 interface.
 
-With **SoftHSM2**, however, there is no hardware boundary — cryptographic operations execute within the host process, and raw key material can exist in that process's memory during signing. SoftHSM2 is suitable for development and testing, but it does not provide the key isolation, tamper protection, or certification that a hardware HSM delivers (see [Why SoftHSM2?](03_hsm_hands_on.md#why-softhsm2) for a detailed comparison).
+With **SoftHSM2**, however, there is no hardware boundary — cryptographic operations execute within the host process, and raw key material can exist in that process's memory during signing. SoftHSM2 is suitable for development and testing, but it does not provide the key isolation, tamper protection, or certification that a hardware HSM delivers (see [Why SoftHSM2?](04_hsm_hands_on.md#why-softhsm2) for a detailed comparison).
 
 To migrate to a hardware HSM, change `PKCS11_LIB` to the hardware vendor's module path and adjust token initialization, PIN policies, supported mechanisms, and authentication — the signing logic stays largely the same. You may also want to switch from PKCS#1 v1.5 to RSA-PSS (`Mechanism.SHA256_RSA_PKCS_PSS`), which is generally preferred for newly designed signature protocols.
 
@@ -172,4 +172,4 @@ To migrate to a hardware HSM, change `PKCS11_LIB` to the hardware vendor's modul
 
 ---
 
-[← Previous: HSM Hands-On](03_hsm_hands_on.md)
+[← Previous: HSM Hands-On](04_hsm_hands_on.md)

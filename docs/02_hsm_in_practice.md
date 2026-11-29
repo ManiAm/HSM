@@ -163,7 +163,7 @@ A software HSM implements the PKCS#11 interface entirely in software, with no de
 
 [**SoftHSM2**](https://github.com/opendnssec/SoftHSMv2) (free, open source) — originally developed as part of the OpenDNSSEC project. It supports RSA, ECDSA, AES, and HMAC key operations through a standard PKCS#11 (Cryptoki 2.40) interface. Available on all major Linux distributions (`apt install softhsm2`), macOS (via Homebrew), and from source.
 
-**Best for:** Development, CI/CD pipelines, automated testing, and learning the PKCS#11 API — anywhere you need a working PKCS#11 token without the cost or complexity of real hardware. See [HSM Hands-On](03_hsm_hands_on.md) for a step-by-step guide using SoftHSM2.
+**Best for:** Development, CI/CD pipelines, automated testing, and learning the PKCS#11 API — anywhere you need a working PKCS#11 token without the cost or complexity of real hardware. See [HSM Hands-On](04_hsm_hands_on.md) for a step-by-step guide using SoftHSM2.
 
 ### Choosing an implementation
 
@@ -177,6 +177,28 @@ No single form factor fits all scenarios. Use this summary to compare:
 | **High availability** | No (manual backup) | No | Yes (clustering) | Yes (multi-AZ) | N/A |
 | **Physical management** | Plug in USB | Install in server | Rack-mount + secure facility | None (provider-managed) | None |
 | **Production use** | ✓ | ✓ | ✓ | ✓ | ✗ |
+
+
+## Online vs. Offline HSM
+
+Regardless of form factor, an HSM can be deployed in two fundamentally different postures — **online** or **offline** — depending on how sensitive the key it protects is and how often it needs to be used.
+
+An **online HSM** is powered on, connected to the network (or at least to a build server), and available for automated operations. Applications call it via PKCS#11 or a vendor API as part of normal workflows — signing builds, issuing certificates, processing transactions. The HSM enforces access control and keeps the private key inside its hardware boundary, but it is always reachable.
+
+An **offline HSM** is powered off, physically disconnected from all networks, and stored in a secured location (a vault or safe). It is brought online only during controlled events — typically a [key ceremony](#key-ceremonies-and-quorum-authentication) or a key rotation — and powered down again immediately afterward. No automated system can reach it.
+
+| | Online HSM | Offline HSM |
+|---|---|---|
+| **State** | Powered on, connected | Powered off, air-gapped |
+| **Access pattern** | Automated — CI/CD pipelines, certificate issuance, signing servers | Manual — witnessed ceremonies, months or years apart |
+| **Example keys** | Firmware signing key, db signing key, kernel module signing key, intermediate CA key, code-signing key | OEM root key (fused hash), Platform Key (PK), root CA key |
+| **Risk if compromised** | Serious but recoverable — revoke the key, re-sign with a new one | Catastrophic — may be unrecoverable (e.g., fused OEM root key) |
+| **Physical setup** | Rack-mounted in a data center, plugged into a build server, or cloud-hosted | Stored in a vault or safe; brought out only for ceremonies |
+
+The same physical device can serve as either — a YubiHSM 2 used for daily Secure Boot signing is an online HSM; the same model locked in a safe holding a root CA key is an offline HSM. The distinction is about **deployment posture**, not hardware.
+
+> **Rule of thumb:** If a key is used frequently and can be rotated or revoked if compromised, protect it with an online HSM. If a key is rarely used and compromise would be catastrophic or irrecoverable, protect it with an offline HSM and access it only through formal ceremonies.
+
 
 
 ## HSM Use Cases
@@ -473,4 +495,4 @@ The HSM is involved at **build time** — it protects the signing key used to si
 
 ---
 
-[← Previous: What Is an HSM?](01_what_is_an_hsm.md) · [Next: HSM Hands-On →](03_hsm_hands_on.md)
+[← Previous: What Is an HSM?](01_what_is_an_hsm.md) · [Next: Platform Integrity Keys →](03_hsm_platform_integrity_keys.md)

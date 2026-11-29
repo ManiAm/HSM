@@ -451,4 +451,4 @@ Each token is stored as a directory containing serialized key objects.
 
 ---
 
-[← Previous: HSM in Practice](02_hsm_in_practice.md) · [Next: Signing Service →](04_signing_service.md)
+[← Previous: Platform Integrity Keys](03_hsm_platform_integrity_keys.md) · [Next: Signing Service →](05_signing_service.md)
